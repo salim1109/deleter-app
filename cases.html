@@ -53,7 +53,7 @@ h2{font-size:16px;margin:22px 0 8px}
 <div id="toast"></div>
 <script>
 // Адрес вашего сервиса на Render (без слэша в конце)
-const API = "https://my-first-bot-2uf1.onrender.com";
+const API = "https://ВАШ-СЕРВИС.onrender.com";
 const tg = window.Telegram?.WebApp;
 if (tg) { tg.ready(); tg.expand(); tg.setHeaderColor('#09090b'); tg.setBackgroundColor('#09090b'); }
 const $ = id => document.getElementById(id);
@@ -83,7 +83,7 @@ function render() {
     const top = el("div", "top");
     top.append(el("div", "name", c.name), el("div", "", c.price ? c.price + " ⭐" : "Бесплатно"));
     const chips = el("div", "chips");
-    c.prizes.forEach(p => chips.append(el("span", "chip" + (p.days >= 365 ? " big" : ""), prizeName(p.days) + " — " + p.chance + "%")));
+    c.prizes.forEach(p => chips.append(el("span", "chip" + (p.days >= 365 ? " big" : ""), "Подписка " + prizeName(p.days))));
     const btn = el("button", "go", c.price ? "Открыть за " + c.price + " ⭐" : "Открыть бесплатно");
     btn.dataset.id = c.id;
     btn.onclick = () => open(c);
@@ -143,7 +143,7 @@ async function reveal(c, days, code) {
   const modal = $("modal"), strip = $("strip"), res = $("res");
   res.replaceChildren(); strip.style.transition = "none"; strip.style.transform = "translateX(0)"; strip.replaceChildren();
   modal.classList.add("on");
-  const pool = c.prizes.flatMap(p => Array(Math.max(1, Math.round(p.chance / 5))).fill(p.days));
+  const pool = [0, 0, 0, ...c.prizes.map(p => p.days)];
   const N = 32, WIN = 26, W = 100, wide = $("win").clientWidth;
   for (let i = 0; i < N; i++) {
     const d = i === WIN ? days : pool[Math.floor(Math.random() * pool.length)];
