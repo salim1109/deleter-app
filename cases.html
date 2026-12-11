@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Deleter Mod — Кейсы</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#09090b;--card:#141416;--line:#242428;--text:#fff;--muted:#8e8e93;--acc:#38bdf8;--gold:#fbbf24}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+body{background:var(--bg);color:var(--text);padding:16px 16px 40px}
+h1{font-size:22px;font-weight:700}
+.sub{font-size:13px;color:var(--muted);margin:4px 0 16px}
+.case{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 16px;margin-bottom:10px;cursor:pointer}
+.case:active{transform:scale(.98)}
+.case .name{font-size:17px;font-weight:700}
+.case .cost{font-size:15px;font-weight:600;color:var(--acc)}
+.case.free .cost{color:#4ade80}
+h2{font-size:16px;margin:22px 0 8px}
+.hist{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-top:1px solid var(--line);font-size:13px}
+.hist code{color:var(--acc);font-family:Consolas,Menlo,monospace;cursor:pointer}
+.muted,.empty{color:var(--muted)}
+.hist .used{text-decoration:line-through;opacity:.6}
+/* экран кейса */
+#scr{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:10}
+#scr.on{display:flex}
+#bar{display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 16px 14px}
+#back{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:8px 12px;font-size:14px;cursor:pointer}
+#ctitle{font-size:18px;font-weight:700}
+#mid{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 16px;overflow:hidden}
+#win{height:116px;overflow:hidden;position:relative;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+#win::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--acc);transform:translateX(-1px)}
+#strip{display:flex;height:100%;width:max-content;will-change:transform}
+.it{flex:0 0 110px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;border-right:1px solid var(--line)}
+.it.big{color:var(--gold)}
+.it.zero{color:var(--muted);font-weight:500}
+#res{text-align:center;margin-top:24px;min-height:120px}
+#res .t{font-size:22px;font-weight:700;margin-bottom:10px}
+#res .code{font-family:Consolas,Menlo,monospace;font-size:24px;letter-spacing:2px;color:var(--acc);background:var(--card);border:1px dashed var(--acc);border-radius:12px;padding:12px 16px;display:inline-block;margin-bottom:10px;cursor:pointer}
+#res p{font-size:13px;color:var(--muted);max-width:320px;margin:0 auto;line-height:1.4}
+#foot{padding:12px 16px calc(16px + env(safe-area-inset-bottom))}
+#buy{width:100%;border:0;border-radius:12px;padding:15px;font-size:16px;font-weight:700;background:var(--acc);color:#000;cursor:pointer}
+#buy.free{background:#fff}
+#buy:active{transform:scale(.98)}
+#buy:disabled{background:var(--line);color:var(--muted);cursor:default;transform:none}
+#toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#fff;color:#000;padding:10px 18px;border-radius:99px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s;z-index:20}
+#toast.on{opacity:1}
+@keyframes mq{to{transform:translateX(var(--shift))}}
+@media(prefers-reduced-motion:reduce){#strip{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<h1>Кейсы</h1>
+<p class="sub">Выбери кейс и открой его.</p>
+<div id="list"></div>
+<h2>Мои призы</h2>
+<div id="hist"></div>
+
+<div id="scr">
+  <div id="bar"><button id="back">‹ Назад</button><div id="ctitle"></div></div>
+  <div id="mid"><div id="win"><div id="strip"></div></div><div id="res"></div></div>
+  <div id="foot"><button id="buy"></button></div>
+</div>
+<div id="toast"></div>
+
+<script>
+// Адрес вашего сервиса на Render (без слэша в конце)
+const API = "https://ВАШ-СЕРВИС.onrender.com";
+const tg = window.Telegram?.WebApp;
+if (tg) { tg.ready(); tg.expand(); tg.setHeaderColor('#09090b'); tg.setBackgroundColor('#09090b'); }
+const $ = id => document.getElementById(id);
+const W = 110;
+let state = null, cur = null, busy = false;
+
+const post = (path, body = {}) => fetch(API + "/api/cases/" + path, {
+  method: "POST", headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ initData: tg?.initData || "", ...body })
+}).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
+const prizeName = d => d ? d + " дн." : "Пусто";
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function toast(t) { const n = $("toast"); n.textContent = t; n.classList.add("on"); setTimeout(() => n.classList.remove("on"), 1900); }
+function copy(t) { (navigator.clipboard?.writeText(t) || Promise.reject()).then(() => toast("Скопировано: " + t), () => toast(t)); }
+function fmtWait(s) { return String(Math.floor(s / 3600)).padStart(2, "0") + ":" + String(Math.floor(s % 3600 / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }
+function item(d) { return el("div", "it" + (d >= 365 ? " big" : d === 0 ? " zero" : ""), prizeName(d)); }
+
+async function load() {
+  try { state = await post("state"); render(); }
+  catch (e) { $("list").replaceChildren(el("p", "empty", "Не удалось загрузить кейсы. Откройте приложение из бота и попробуйте снова.")); }
+}
+
+function render() {
+  const list = $("list"); list.replaceChildren();
+  state.cases.forEach(c => {
+    const card = el("div", "case" + (c.price ? "" : " free"));
+    card.append(el("div", "name", c.name), el("div", "cost", c.price ? c.price + " ⭐" : "Бесплатно"));
+    card.onclick = () => showCase(c);
+    list.append(card);
+  });
+  const h = $("hist"); h.replaceChildren();
+  if (!state.history.length) h.append(el("p", "empty", "Пока ничего не открывали."));
+  state.history.forEach(o => {
+    const row = el("div", "hist");
+    row.append(el("span", "muted", o.case + " · " + new Date(o.ts * 1000).toLocaleDateString("ru-RU")));
+    if (o.days) { const c = el("code", o.used ? "used" : "", o.code); c.onclick = () => copy(o.code); row.append(el("span", "", o.days + " дн. "), c); }
+    else row.append(el("span", "muted", "Пусто"));
+    h.append(row);
+  });
+}
+
+// ---- экран кейса ----
+function showCase(c) {
+  cur = c;
+  $("ctitle").textContent = c.name;
+  $("res").replaceChildren();
+  idleReel();
+  renderBtn();
+  $("scr").classList.add("on");
+  tg?.BackButton?.show();
+}
+function closeCase() {
+  if (busy) return;
+  $("scr").classList.remove("on");
+  cur = null;
+  tg?.BackButton?.hide();
+}
+$("back").onclick = closeCase;
+tg?.BackButton?.onClick(closeCase);
+
+function renderBtn() {
+  const b = $("buy");
+  if (!cur) return;
+  b.className = cur.price ? "" : "free";
+  if (busy) { b.disabled = true; b.textContent = "Открываем…"; }
+  else if (cur.price) { b.disabled = false; b.textContent = "Открыть за " + cur.price + " ⭐"; }
+  else if (state.free_in > 0) { b.disabled = true; b.textContent = "Следующий через " + fmtWait(state.free_in); }
+  else { b.disabled = false; b.textContent = "Открыть бесплатно"; }
+}
+setInterval(() => { if (state && state.free_in > 0) state.free_in--; if (cur) renderBtn(); }, 1000);
+
+// пустых призов в прокрутке мало: один на весь набор
+function idleReel() {
+  const strip = $("strip");
+  strip.style.transition = "none"; strip.style.transform = "translateX(0)"; strip.style.animation = "none";
+  strip.replaceChildren();
+  let base = cur.prizes.map(p => p.days);
+  while (base.length < 7) base = base.concat(base);
+  const set = base.slice().sort(() => Math.random() - .5);
+  set.splice(Math.floor(Math.random() * set.length), 0, 0);
+  [...set, ...set].forEach(d => strip.append(item(d)));
+  strip.style.setProperty("--shift", -(set.length * W) + "px");
+  void strip.offsetWidth;
+  strip.style.animation = "mq " + set.length * 2.2 + "s linear infinite";
+}
+
+async function spinTo(days) {
+  const strip = $("strip"), N = 36, WIN = 29;
+  strip.style.animation = "none"; strip.style.transition = "none"; strip.style.transform = "translateX(0)";
+  strip.replaceChildren();
+  const real = cur.prizes.map(p => p.days);
+  for (let i = 0; i < N; i++) {
+    const d = i === WIN ? days : (Math.random() < 0.08 ? 0 : real[Math.floor(Math.random() * real.length)]);
+    strip.append(item(d));
+  }
+  await sleep(60);
+  const jitter = (Math.random() - .5) * W * .5;
+  strip.style.transition = "transform 4.6s cubic-bezier(.12,.7,.1,1)";
+  strip.style.transform = "translateX(" + -(WIN * W + W / 2 - $("win").clientWidth / 2 + jitter) + "px)";
+  await sleep(4800);
+}
+
+async function reveal(days, code) {
+  await spinTo(days);
+  tg?.HapticFeedback?.notificationOccurred(days ? "success" : "warning");
+  const res = $("res"); res.replaceChildren();
+  res.append(el("div", "t", days ? "Подписка на " + days + " дн.!" : "В этот раз пусто"));
+  if (days) {
+    const cd = el("div", "code", code); cd.onclick = () => copy(code);
+    res.append(cd, el("p", "", "Нажмите на код, чтобы скопировать. Введите его в боте: профиль → Промокод. Код одноразовый, копия ушла вам в чат."));
+  } else res.append(el("p", "", "Повезёт в следующий раз."));
+}
+
+async function done() { busy = false; await load(); renderBtn(); }
+
+$("buy").onclick = async () => {
+  if (busy || !cur) return;
+  const c = cur;
+  busy = true; renderBtn(); $("res").replaceChildren();
+  try {
+    if (!c.price) {
+      const r = await post("free");
+      if (r.error) { state.free_in = r.free_in; toast("Бесплатный кейс уже открыт"); busy = false; renderBtn(); return; }
+      await reveal(r.days, r.code); return done();
+    }
+    const inv = await post("invoice", { case_id: c.id });
+    tg.openInvoice(inv.link, async status => {
+      try {
+        if (status !== "paid") { toast(status === "cancelled" ? "Оплата отменена" : "Оплата не прошла"); busy = false; renderBtn(); return; }
+        for (let i = 0; i < 20; i++) {
+          const r = await post("result", { nonce: inv.nonce });
+          if (!r.pending) { await reveal(r.days, r.code); return done(); }
+          await sleep(1000);
+        }
+        toast("Приз придёт в чат с ботом"); busy = false; renderBtn();
+      } catch (e) { toast("Приз придёт в чат с ботом"); busy = false; renderBtn(); }
+    });
+  } catch (e) { toast("Что-то пошло не так, попробуйте ещё раз"); busy = false; renderBtn(); }
+};
+
+load();
+</script>
+</body>
+</html>
