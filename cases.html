@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <title>Deleter Mod — Кейсы</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
@@ -11,53 +11,66 @@
 body{background:var(--bg);color:var(--text);padding:16px 16px 40px}
 h1{font-size:22px;font-weight:700}
 .sub{font-size:13px;color:var(--muted);margin:4px 0 16px}
-.case{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-.name{font-size:17px;font-weight:700}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-.chip{font-size:12px;color:#e5e5ea;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:4px 8px}
-.chip.big{color:var(--gold);border-color:rgba(251,191,36,.35)}
-button.go{width:100%;border:0;border-radius:12px;padding:12px;font-size:15px;font-weight:700;background:#fff;color:#000;cursor:pointer}
-button.go:active{transform:scale(.98)}
-button.go:disabled{background:var(--line);color:var(--muted);cursor:default;transform:none}
-.paid button.go{background:var(--acc)}
+.case{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 16px;margin-bottom:10px;cursor:pointer}
+.case:active{transform:scale(.98)}
+.case .name{font-size:17px;font-weight:700}
+.case .cost{font-size:15px;font-weight:600;color:var(--acc)}
+.case.free .cost{color:#4ade80}
 h2{font-size:16px;margin:22px 0 8px}
 .hist{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-top:1px solid var(--line);font-size:13px}
 .hist code{color:var(--acc);font-family:Consolas,Menlo,monospace;cursor:pointer}
-.hist .muted,.empty{color:var(--muted)}
+.muted,.empty{color:var(--muted)}
 .hist .used{text-decoration:line-through;opacity:.6}
-#modal{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;z-index:10}
-#modal.on{display:flex}
-#win{width:100%;max-width:420px;height:96px;overflow:hidden;position:relative;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+/* экран кейса */
+#scr{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:10}
+#scr.on{display:flex}
+#bar{display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 16px 14px}
+#back{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:8px 12px;font-size:14px;cursor:pointer}
+#ctitle{font-size:18px;font-weight:700}
+#mid{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 16px;overflow:hidden}
+#win{height:116px;overflow:hidden;position:relative;border:1px solid var(--line);border-radius:14px;background:var(--card)}
 #win::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--acc);transform:translateX(-1px)}
-#strip{display:flex;height:100%;will-change:transform}
-.it{flex:0 0 100px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;border-right:1px solid var(--line)}
-.it.win{color:var(--gold)}
-#res{text-align:center;margin-top:24px;min-height:150px}
+#strip{display:flex;height:100%;width:max-content;will-change:transform}
+.it{flex:0 0 110px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;border-right:1px solid var(--line)}
+.it.big{color:var(--gold)}
+.it.zero{color:var(--muted);font-weight:500}
+#res{text-align:center;margin-top:24px;min-height:120px}
 #res .t{font-size:22px;font-weight:700;margin-bottom:10px}
 #res .code{font-family:Consolas,Menlo,monospace;font-size:24px;letter-spacing:2px;color:var(--acc);background:var(--card);border:1px dashed var(--acc);border-radius:12px;padding:12px 16px;display:inline-block;margin-bottom:10px;cursor:pointer}
-#res p{font-size:13px;color:var(--muted);max-width:320px;margin:0 auto 14px;line-height:1.4}
-#res button{width:auto;padding:12px 28px}
+#res p{font-size:13px;color:var(--muted);max-width:320px;margin:0 auto;line-height:1.4}
+#foot{padding:12px 16px calc(16px + env(safe-area-inset-bottom))}
+#buy{width:100%;border:0;border-radius:12px;padding:15px;font-size:16px;font-weight:700;background:var(--acc);color:#000;cursor:pointer}
+#buy.free{background:#fff}
+#buy:active{transform:scale(.98)}
+#buy:disabled{background:var(--line);color:var(--muted);cursor:default;transform:none}
 #toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#fff;color:#000;padding:10px 18px;border-radius:99px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s;z-index:20}
 #toast.on{opacity:1}
-@media(prefers-reduced-motion:reduce){#strip{transition:none!important}}
+@keyframes mq{to{transform:translateX(var(--shift))}}
+@media(prefers-reduced-motion:reduce){#strip{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <h1>Кейсы</h1>
-<p class="sub">Открывай кейсы и получай подписку. Приз — промокод для бота.</p>
+<p class="sub">Выбери кейс и открой его.</p>
 <div id="list"></div>
 <h2>Мои призы</h2>
 <div id="hist"></div>
-<div id="modal"><div id="win"><div id="strip"></div></div><div id="res"></div></div>
+
+<div id="scr">
+  <div id="bar"><button id="back">‹ Назад</button><div id="ctitle"></div></div>
+  <div id="mid"><div id="win"><div id="strip"></div></div><div id="res"></div></div>
+  <div id="foot"><button id="buy"></button></div>
+</div>
 <div id="toast"></div>
+
 <script>
 // Адрес вашего сервиса на Render (без слэша в конце)
 const API = "https://ВАШ-СЕРВИС.onrender.com";
 const tg = window.Telegram?.WebApp;
 if (tg) { tg.ready(); tg.expand(); tg.setHeaderColor('#09090b'); tg.setBackgroundColor('#09090b'); }
 const $ = id => document.getElementById(id);
-let state = null, busy = false, timer = null;
+const W = 110;
+let state = null, cur = null, busy = false;
 
 const post = (path, body = {}) => fetch(API + "/api/cases/" + path, {
   method: "POST", headers: { "Content-Type": "application/json" },
@@ -67,9 +80,10 @@ const post = (path, body = {}) => fetch(API + "/api/cases/" + path, {
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
 const prizeName = d => d ? d + " дн." : "Пусто";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-function toast(t) { const n = $("toast"); n.textContent = t; n.classList.add("on"); setTimeout(() => n.classList.remove("on"), 1800); }
+function toast(t) { const n = $("toast"); n.textContent = t; n.classList.add("on"); setTimeout(() => n.classList.remove("on"), 1900); }
 function copy(t) { (navigator.clipboard?.writeText(t) || Promise.reject()).then(() => toast("Скопировано: " + t), () => toast(t)); }
 function fmtWait(s) { return String(Math.floor(s / 3600)).padStart(2, "0") + ":" + String(Math.floor(s % 3600 / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }
+function item(d) { return el("div", "it" + (d >= 365 ? " big" : d === 0 ? " zero" : ""), prizeName(d)); }
 
 async function load() {
   try { state = await post("state"); render(); }
@@ -79,17 +93,11 @@ async function load() {
 function render() {
   const list = $("list"); list.replaceChildren();
   state.cases.forEach(c => {
-    const card = el("div", "case" + (c.price ? " paid" : ""));
-    const top = el("div", "top");
-    top.append(el("div", "name", c.name), el("div", "", c.price ? c.price + " ⭐" : "Бесплатно"));
-    const chips = el("div", "chips");
-    c.prizes.forEach(p => chips.append(el("span", "chip" + (p.days >= 365 ? " big" : ""), "Подписка " + prizeName(p.days))));
-    const btn = el("button", "go", c.price ? "Открыть за " + c.price + " ⭐" : "Открыть бесплатно");
-    btn.dataset.id = c.id;
-    btn.onclick = () => open(c);
-    card.append(top, chips, btn); list.append(card);
+    const card = el("div", "case" + (c.price ? "" : " free"));
+    card.append(el("div", "name", c.name), el("div", "cost", c.price ? c.price + " ⭐" : "Бесплатно"));
+    card.onclick = () => showCase(c);
+    list.append(card);
   });
-  tick();
   const h = $("hist"); h.replaceChildren();
   if (!state.history.length) h.append(el("p", "empty", "Пока ничего не открывали."));
   state.history.forEach(o => {
@@ -101,67 +109,105 @@ function render() {
   });
 }
 
-function tick() {
-  clearInterval(timer);
-  const btn = document.querySelector('button[data-id="free"]');
-  if (!btn) return;
-  const upd = () => {
-    if (state.free_in > 0) { btn.disabled = true; btn.textContent = "Следующий через " + fmtWait(state.free_in); state.free_in--; }
-    else { btn.disabled = false; btn.textContent = "Открыть бесплатно"; clearInterval(timer); }
-  };
-  upd(); timer = setInterval(upd, 1000);
+// ---- экран кейса ----
+function showCase(c) {
+  cur = c;
+  $("ctitle").textContent = c.name;
+  $("res").replaceChildren();
+  idleReel();
+  renderBtn();
+  $("scr").classList.add("on");
+  tg?.BackButton?.show();
 }
-
-async function open(c) {
+function closeCase() {
   if (busy) return;
-  busy = true;
-  try {
-    if (!c.price) {
-      const r = await post("free");
-      if (r.error) { state.free_in = r.free_in; tick(); toast("Бесплатный кейс уже открыт сегодня"); return; }
-      await reveal(c, r.days, r.code); await load(); return;
-    }
-    const inv = await post("invoice", { case_id: c.id });
-    tg.openInvoice(inv.link, async status => {
-      try {
-        if (status !== "paid") { toast(status === "cancelled" ? "Оплата отменена" : "Оплата не прошла"); return; }
-        for (let i = 0; i < 20; i++) {
-          const r = await post("result", { nonce: inv.nonce });
-          if (!r.pending) { await reveal(c, r.days, r.code); await load(); return; }
-          await sleep(1000);
-        }
-        toast("Приз придёт в чат с ботом");
-      } catch (e) { toast("Приз придёт в чат с ботом"); }
-      finally { busy = false; }
-    });
-    return;
-  } catch (e) { toast("Что-то пошло не так, попробуйте ещё раз"); }
-  busy = false;
+  $("scr").classList.remove("on");
+  cur = null;
+  tg?.BackButton?.hide();
+}
+$("back").onclick = closeCase;
+tg?.BackButton?.onClick(closeCase);
+
+function renderBtn() {
+  const b = $("buy");
+  if (!cur) return;
+  b.className = cur.price ? "" : "free";
+  if (busy) { b.disabled = true; b.textContent = "Открываем…"; }
+  else if (cur.price) { b.disabled = false; b.textContent = "Открыть за " + cur.price + " ⭐"; }
+  else if (state.free_in > 0) { b.disabled = true; b.textContent = "Следующий через " + fmtWait(state.free_in); }
+  else { b.disabled = false; b.textContent = "Открыть бесплатно"; }
+}
+setInterval(() => { if (state && state.free_in > 0) state.free_in--; if (cur) renderBtn(); }, 1000);
+
+// пустых призов в прокрутке мало: один на весь набор
+function idleReel() {
+  const strip = $("strip");
+  strip.style.transition = "none"; strip.style.transform = "translateX(0)"; strip.style.animation = "none";
+  strip.replaceChildren();
+  let base = cur.prizes.map(p => p.days);
+  while (base.length < 7) base = base.concat(base);
+  const set = base.slice().sort(() => Math.random() - .5);
+  set.splice(Math.floor(Math.random() * set.length), 0, 0);
+  [...set, ...set].forEach(d => strip.append(item(d)));
+  strip.style.setProperty("--shift", -(set.length * W) + "px");
+  void strip.offsetWidth;
+  strip.style.animation = "mq " + set.length * 2.2 + "s linear infinite";
 }
 
-async function reveal(c, days, code) {
-  const modal = $("modal"), strip = $("strip"), res = $("res");
-  res.replaceChildren(); strip.style.transition = "none"; strip.style.transform = "translateX(0)"; strip.replaceChildren();
-  modal.classList.add("on");
-  const pool = [0, 0, 0, ...c.prizes.map(p => p.days)];
-  const N = 32, WIN = 26, W = 100, wide = $("win").clientWidth;
+async function spinTo(days) {
+  const strip = $("strip"), N = 36, WIN = 29;
+  strip.style.animation = "none"; strip.style.transition = "none"; strip.style.transform = "translateX(0)";
+  strip.replaceChildren();
+  const real = cur.prizes.map(p => p.days);
   for (let i = 0; i < N; i++) {
-    const d = i === WIN ? days : pool[Math.floor(Math.random() * pool.length)];
-    strip.append(el("div", "it" + (d >= 365 ? " win" : ""), prizeName(d)));
+    const d = i === WIN ? days : (Math.random() < 0.08 ? 0 : real[Math.floor(Math.random() * real.length)]);
+    strip.append(item(d));
   }
-  await sleep(50);
-  strip.style.transition = "transform 4.2s cubic-bezier(.12,.7,.1,1)";
-  strip.style.transform = "translateX(" + -(WIN * W + W / 2 - wide / 2) + "px)";
-  await sleep(4400);
+  await sleep(60);
+  const jitter = (Math.random() - .5) * W * .5;
+  strip.style.transition = "transform 4.6s cubic-bezier(.12,.7,.1,1)";
+  strip.style.transform = "translateX(" + -(WIN * W + W / 2 - $("win").clientWidth / 2 + jitter) + "px)";
+  await sleep(4800);
+}
+
+async function reveal(days, code) {
+  await spinTo(days);
   tg?.HapticFeedback?.notificationOccurred(days ? "success" : "warning");
+  const res = $("res"); res.replaceChildren();
   res.append(el("div", "t", days ? "Подписка на " + days + " дн.!" : "В этот раз пусто"));
   if (days) {
     const cd = el("div", "code", code); cd.onclick = () => copy(code);
     res.append(cd, el("p", "", "Нажмите на код, чтобы скопировать. Введите его в боте: профиль → Промокод. Код одноразовый, копия ушла вам в чат."));
   } else res.append(el("p", "", "Повезёт в следующий раз."));
-  const ok = el("button", "go", "Закрыть"); ok.onclick = () => { modal.classList.remove("on"); busy = false; };
-  res.append(ok);
 }
+
+async function done() { busy = false; await load(); renderBtn(); }
+
+$("buy").onclick = async () => {
+  if (busy || !cur) return;
+  const c = cur;
+  busy = true; renderBtn(); $("res").replaceChildren();
+  try {
+    if (!c.price) {
+      const r = await post("free");
+      if (r.error) { state.free_in = r.free_in; toast("Бесплатный кейс уже открыт"); busy = false; renderBtn(); return; }
+      await reveal(r.days, r.code); return done();
+    }
+    const inv = await post("invoice", { case_id: c.id });
+    tg.openInvoice(inv.link, async status => {
+      try {
+        if (status !== "paid") { toast(status === "cancelled" ? "Оплата отменена" : "Оплата не прошла"); busy = false; renderBtn(); return; }
+        for (let i = 0; i < 20; i++) {
+          const r = await post("result", { nonce: inv.nonce });
+          if (!r.pending) { await reveal(r.days, r.code); return done(); }
+          await sleep(1000);
+        }
+        toast("Приз придёт в чат с ботом"); busy = false; renderBtn();
+      } catch (e) { toast("Приз придёт в чат с ботом"); busy = false; renderBtn(); }
+    });
+  } catch (e) { toast("Что-то пошло не так, попробуйте ещё раз"); busy = false; renderBtn(); }
+};
+
 load();
 </script>
 </body>
