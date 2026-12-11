@@ -87,7 +87,7 @@ function item(d) { return el("div", "it" + (d >= 365 ? " big" : d === 0 ? " zero
 
 async function load() {
   try { state = await post("state"); render(); }
-  catch (e) { $("list").replaceChildren(el("p", "empty", "Не удалось загрузить кейсы. Откройте приложение из бота и попробуйте снова.")); }
+  catch (e) { $("list").replaceChildren(el("p", "empty", "Не удалось загрузить кейсы. Причина: " + e.message + ". Адрес: " + API)); }
 }
 
 function render() {
