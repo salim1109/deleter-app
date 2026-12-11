@@ -194,6 +194,7 @@ $("buy").onclick = async () => {
       await reveal(r.days, r.code); return done();
     }
     const inv = await post("invoice", { case_id: c.id });
+       if (inv.direct) { await reveal(inv.days, inv.code); return done(); }
     tg.openInvoice(inv.link, async status => {
       try {
         if (status !== "paid") { toast(status === "cancelled" ? "Оплата отменена" : "Оплата не прошла"); busy = false; renderBtn(); return; }
