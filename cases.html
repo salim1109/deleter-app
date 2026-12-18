@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Deleter Mod — Кейсы</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#09090b;--card:#141416;--line:#26262b;--text:#fff;--muted:#8e8e93;--g:#38bdf8;--gd:#0284c7;--ga:rgba(56,189,248,.2);--gb:rgba(56,189,248,.38);--ink:#00121f}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+body{background:radial-gradient(120% 50% at 50% -8%,rgba(56,189,248,.13),transparent 60%),var(--bg);color:var(--text);padding:calc(20px + env(safe-area-inset-top)) 16px 40px;min-height:100vh}
+header h1{font-size:28px;font-weight:800;letter-spacing:-.6px}
+header p{font-size:14px;color:var(--muted);margin:5px 0 20px}
+#list{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.case{position:relative;overflow:hidden;border-radius:20px;padding:18px 12px 16px;text-align:center;cursor:pointer;border:1px solid var(--gb);background:radial-gradient(90% 75% at 50% 0%,var(--ga),transparent 72%),var(--card);transition:transform .15s}
+.case:active{transform:scale(.97)}
+.case.wide{grid-column:1/-1;display:flex;align-items:center;gap:14px;text-align:left;padding:14px 16px}
+.art{display:flex;justify-content:center;animation:fl 4.2s ease-in-out infinite}
+.case .name{font-size:17px;font-weight:700;margin-top:6px}
+.case.wide .name{margin:0;font-size:19px}
+.info{flex:1}
+.tag{font-size:12.5px;color:var(--muted);margin-top:3px}
+.price{display:inline-block;margin-top:9px;padding:6px 14px;border-radius:99px;font-size:14px;font-weight:700;color:var(--g);background:rgba(255,255,255,.05);border:1px solid var(--gb)}
+.case.wide .price{margin:0}
+h2{font-size:17px;font-weight:700;margin:26px 0 8px}
+.hist{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 0;border-top:1px solid var(--line);font-size:13.5px}
+.hist code{color:var(--g);font-family:Consolas,Menlo,monospace;font-weight:700;letter-spacing:1px;cursor:pointer}
+.hist .win{color:#fff;font-weight:600}
+.muted,.empty{color:var(--muted)}
+.used{text-decoration:line-through;opacity:.55}
+/* экран кейса */
+#scr{position:fixed;inset:0;display:none;flex-direction:column;z-index:10;background:radial-gradient(100% 50% at 50% 20%,var(--ga),transparent 70%),var(--bg)}
+#scr.on{display:flex}
+#bar{padding:calc(14px + env(safe-area-inset-top)) 16px 4px}
+#back{background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:9px 14px;font-size:14px;font-weight:600;cursor:pointer}
+#mid{flex:1;overflow-y:auto;display:flex;flex-direction:column;padding:0 16px}
+#mid>:first-child{margin-top:auto}
+#mid>:last-child{margin-bottom:auto}
+#hero{position:relative;display:flex;justify-content:center;margin-bottom:6px}
+#hero::before{content:"";position:absolute;top:-22px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,var(--ga),transparent 65%);animation:pulse 3.2s ease-in-out infinite}
+#hero .art{position:relative}
+#cname{text-align:center;font-size:25px;font-weight:800;letter-spacing:-.4px}
+#cprice{text-align:center;font-size:14px;color:var(--muted);margin:3px 0 18px}
+#wrap{position:relative}
+#win{position:relative;height:130px;border-radius:18px;border:1px solid var(--gb);background:rgba(20,20,22,.9);overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 13%,#000 87%,transparent);mask-image:linear-gradient(90deg,transparent,#000 13%,#000 87%,transparent)}
+#win::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;border-radius:3px;background:var(--g);box-shadow:0 0 16px 2px var(--g)}
+#strip{display:flex;height:100%;width:max-content;will-change:transform}
+.it{flex:0 0 112px;padding:12px 5px}
+.tile{height:100%;border-radius:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:1px solid var(--tb);background:linear-gradient(160deg,var(--ta),rgba(0,0,0,.25))}
+.tile b{font-size:30px;font-weight:800;line-height:1;color:var(--tc)}
+.tile small{font-size:12px;color:var(--muted)}
+.t20{--tc:#86efac;--tb:rgba(134,239,172,.38);--ta:rgba(74,222,128,.22)}
+.t30{--tc:#7dd3fc;--tb:rgba(125,211,252,.38);--ta:rgba(56,189,248,.22)}
+.t60{--tc:#c4b5fd;--tb:rgba(196,181,253,.4);--ta:rgba(139,92,246,.26)}
+.t365{--tc:#fcd34d;--tb:rgba(252,211,77,.5);--ta:rgba(245,158,11,.28)}
+.t1000{--tc:#fda4af;--tb:rgba(253,164,175,.55);--ta:rgba(244,63,94,.32)}
+.t0{--tc:#6b7280;--tb:rgba(255,255,255,.07);--ta:rgba(255,255,255,.04)}
+#fx{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}
+.p{position:absolute;width:8px;height:8px;margin:-4px;border-radius:50%;background:var(--g);box-shadow:0 0 10px var(--g);animation:burst .95s ease-out forwards}
+#res{text-align:center;margin-top:22px;min-height:112px}
+#res .t{font-size:23px;font-weight:800;letter-spacing:-.3px;margin-bottom:12px}
+#res .t.win{color:var(--g)}
+#res .code{display:inline-block;font-family:Consolas,Menlo,monospace;font-size:25px;font-weight:700;letter-spacing:3px;color:var(--g);background:var(--ga);border:1px dashed var(--g);border-radius:14px;padding:13px 18px;margin-bottom:12px;cursor:pointer}
+#res p{font-size:13.5px;color:var(--muted);max-width:320px;margin:0 auto;line-height:1.45}
+#foot{padding:12px 16px calc(16px + env(safe-area-inset-bottom))}
+#buy{width:100%;border:0;border-radius:16px;padding:17px;font-size:17px;font-weight:800;color:var(--ink);background:linear-gradient(135deg,var(--g),var(--gd));box-shadow:0 10px 28px var(--ga);cursor:pointer}
+#buy:active{transform:scale(.98)}
+#buy:disabled{background:var(--line);color:var(--muted);box-shadow:none;cursor:default;transform:none}
+#toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#fff;color:#000;padding:10px 18px;border-radius:99px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s;z-index:20;max-width:92vw;text-align:center}
+#toast.on{opacity:1}
+.tw{animation:tw 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes fl{50%{transform:translateY(-5px)}}
+@keyframes pulse{50%{transform:scale(1.12);opacity:.7}}
+@keyframes tw{50%{opacity:.25;transform:scale(.55)}}
+@keyframes mq{to{transform:translateX(var(--shift))}}
+@keyframes burst{to{transform:translate(var(--x),var(--y)) scale(.3);opacity:0}}
+@media(prefers-reduced-motion:reduce){.art,#hero::before,.tw,.p,#strip{animation:none!important;transition:none!important}}
+html{scroll-behavior:smooth}
+body{padding-bottom:104px}
+button{transition:transform .18s ease,opacity .2s ease,background .2s ease,box-shadow .25s ease,border-color .2s ease}
+.case{animation:rise .55s cubic-bezier(.2,.8,.2,1) backwards}
+#list .case:nth-child(2){animation-delay:.05s}#list .case:nth-child(3){animation-delay:.1s}#list .case:nth-child(4){animation-delay:.15s}#list .case:nth-child(5){animation-delay:.2s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes pop{from{opacity:0;transform:scale(.9) translateY(8px)}}
+#res>*,#wres>*{animation:pop .5s cubic-bezier(.2,.9,.3,1.15) backwards}
+#res>:nth-child(2),#wres>:nth-child(2){animation-delay:.08s}
+#res>:nth-child(3),#wres>:nth-child(3){animation-delay:.16s}
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;gap:10px;padding:28px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 42%);pointer-events:none}
+.nb{pointer-events:auto;flex:1;border:1px solid var(--gb);border-radius:16px;padding:15px 8px;font-size:15px;font-weight:800;color:var(--text);background:radial-gradient(90% 130% at 50% 0%,var(--ga),transparent 75%),var(--card);cursor:pointer}
+.nb:active{transform:scale(.96)}
+.ov{position:fixed;inset:0;flex-direction:column;z-index:10;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(14px + env(safe-area-inset-top)) 16px calc(22px + env(safe-area-inset-bottom));background:radial-gradient(100% 45% at 50% 0%,var(--ga),transparent 70%),var(--bg)}
+.ov>*{flex-shrink:0}
+#scr,.ov{display:flex;visibility:hidden;opacity:0;transform:translateY(18px) scale(.985);transition:opacity .3s ease,transform .38s cubic-bezier(.2,.8,.2,1),visibility 0s linear .38s}
+#scr.on,.ov.on{visibility:visible;opacity:1;transform:none;transition-delay:0s}
+.bk{align-self:flex-start;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:9px 14px;font-size:14px;font-weight:600;cursor:pointer}
+.bk:active{transform:scale(.95)}
+.ot{font-size:26px;font-weight:800;letter-spacing:-.5px;margin-top:14px}
+.os{font-size:13.5px;color:var(--muted);margin-top:4px;line-height:1.4}
+#wbox{position:relative;width:min(80vw,310px);aspect-ratio:1;margin:22px auto 16px;filter:drop-shadow(0 18px 28px rgba(0,0,0,.55))}
+#wbox::before{content:"";position:absolute;inset:-16px;border-radius:50%;background:radial-gradient(circle,var(--ga),transparent 68%);animation:pulse 3.6s ease-in-out infinite;z-index:-1}
+#wheel,#bl{position:absolute;inset:0;will-change:transform}
+#wheel svg{width:100%;height:100%;display:block}
+#bl{pointer-events:none}
+#ball{position:absolute;left:50%;top:4.4%;width:3.4%;aspect-ratio:1;margin:-1.7% 0 0 -1.7%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#d8d8de 55%,#8d8d96);box-shadow:0 1px 3px rgba(0,0,0,.75),0 0 6px rgba(255,255,255,.5)}
+#wptr{position:absolute;left:50%;top:-7px;margin-left:-10px;z-index:3;border-left:10px solid transparent;border-right:10px solid transparent;border-top:18px solid #f5c542;filter:drop-shadow(0 2px 3px #000)}
+.lbl{font-size:13px;color:var(--muted);margin:16px 0 7px}
+.row{display:flex;gap:8px}
+.cr{margin-top:8px}
+.inp{width:100%;background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:14px;padding:13px;font-size:18px;font-weight:700;text-align:center;outline:none;transition:border-color .2s,box-shadow .25s;-moz-appearance:textfield}
+.inp::-webkit-outer-spin-button,.inp::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.inp:focus{border-color:var(--g);box-shadow:0 0 0 3px var(--ga)}
+.chip{flex:1;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--text);border-radius:11px;padding:9px 0;font-size:14px;font-weight:700;cursor:pointer}
+.chip:active{background:var(--ga);transform:scale(.95)}
+.clr{flex:1;height:50px;border-radius:14px;border:2px solid transparent;background:var(--c);color:#fff;font-size:14px;font-weight:800;opacity:.55;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.clr.on{opacity:1;border-color:#fff;box-shadow:0 0 22px var(--cg),inset 0 1px 0 rgba(255,255,255,.25);transform:translateY(-2px)}
+#winfo{text-align:center;font-size:14px;font-weight:600;margin-top:18px;min-height:20px}
+#wres{text-align:center;margin-top:12px;min-height:20px}
+#wres .t{font-size:22px;font-weight:800;margin-bottom:10px}
+#wres .t.win{color:var(--g)}
+#wres .code{display:inline-block;font-family:Consolas,Menlo,monospace;font-size:24px;font-weight:700;letter-spacing:3px;color:var(--g);background:var(--ga);border:1px dashed var(--g);border-radius:14px;padding:12px 18px;margin-bottom:10px;cursor:pointer}
+#wres p{font-size:13.5px;color:var(--muted);max-width:320px;margin:0 auto;line-height:1.45}
+.go{width:100%;margin-top:14px;border:0;border-radius:16px;padding:17px;font-size:17px;font-weight:800;color:var(--ink);background:linear-gradient(135deg,var(--g),var(--gd));box-shadow:0 10px 28px var(--ga);cursor:pointer}
+.go:active{transform:scale(.98)}
+.go:disabled{background:var(--line);color:var(--muted);box-shadow:none;cursor:default;transform:none}
+</style>
+</head>
+<body>
+<header><h1>Кейсы</h1><p>Выбери кейс и открой его. Приз — подписка.</p></header>
+<div id="list"></div>
+<div id="nav">
+  <button class="nb" id="openWheel">🎡 Колесо</button>
+  <button class="nb" id="openPrz">🎁 Мои призы</button>
+</div>
+
+<div id="scr">
+  <div id="bar"><button id="back">‹ Назад</button></div>
+  <div id="mid">
+    <div id="hero"></div>
+    <div id="cname"></div>
+    <div id="cprice"></div>
+    <div id="wrap"><div id="win"><div id="strip"></div></div><div id="fx"></div></div>
+    <div id="res"></div>
+  </div>
+  <div id="foot"><button id="buy"></button></div>
+</div>
+<div id="prz" class="ov">
+  <button class="bk" id="pback">‹ Назад</button>
+  <h1 class="ot">🎁 Мои призы</h1>
+  <p class="os">Последние призы и промокоды. Нажми на код, чтобы скопировать.</p>
+  <div id="hist" style="margin-top:12px"></div>
+</div>
+
+<div id="wh" class="ov">
+  <button class="bk" id="wback">‹ Назад</button>
+  <h1 class="ot">🎡 Колесо</h1>
+  <p class="os">Поставь звёзды, выбери срок подписки и цвет. Угадал цвет — получаешь промокод.</p>
+  <div id="wbox"><div id="wptr"></div><div id="wheel"></div><div id="bl"><i id="ball"></i></div></div>
+  <div class="lbl">Ставка, ⭐</div>
+  <input id="wst" class="inp" type="number" inputmode="numeric" min="1" value="30">
+  <div class="row cr" id="cst"></div>
+  <div class="lbl">Дней подписки в призе</div>
+  <input id="wdy" class="inp" type="number" inputmode="numeric" min="1" value="60">
+  <div class="row cr" id="cdy"></div>
+  <div class="lbl">Твой цвет</div>
+  <div class="row">
+    <button class="clr" data-c="red" style="--c:linear-gradient(160deg,#ef4455,#b4141f);--cg:rgba(239,68,85,.6)">🔴 Красный</button>
+    <button class="clr" data-c="black" style="--c:linear-gradient(160deg,#3a3a42,#0d0d0f);--cg:rgba(255,255,255,.32)">⚫ Чёрный</button>
+  </div>
+  <div id="winfo"></div>
+  <div id="wres"></div>
+  <button class="go" id="wgo"></button>
+</div>
+<div id="toast"></div>
+
+<script>
+const API = "https://my-first-bot-2uf1.onrender.com";
+const tg = window.Telegram?.WebApp;
+if (tg) {
+  tg.ready(); tg.expand();
+  if (tg.isVersionAtLeast?.("6.9")) {
+    tg.setHeaderColor?.('#09090b'); tg.setBackgroundColor?.('#09090b');
+  }
+}
+const $ = id => document.getElementById(id);
+const W = 112;
+let state = null, cur = null, busy = false, _a = 0;
+
+// цвета уровней: g, d — основной и тёмный оттенок, ink — цвет текста на кнопке,
+// c — [дерево/корпус светлый, тёмный, металл светлый, металл тёмный, число искр]
+const TIERS = {
+  free:     { g: "#4ade80", d: "#16a34a", ink: "#052e16", c: ["#b7791f", "#4a2e0c", "#e2e8f0", "#94a3b8", 0] },
+  mini:     { g: "#38bdf8", d: "#0284c7", ink: "#00121f", c: ["#3b82f6", "#1e3a8a", "#dbeafe", "#60a5fa", 0] },
+  standard: { g: "#a78bfa", d: "#7c3aed", ink: "#ffffff", c: ["#8b5cf6", "#4c1d95", "#ede9fe", "#a78bfa", 1] },
+  premium:  { g: "#fbbf24", d: "#d97706", ink: "#1c1000", c: ["#f59e0b", "#78350f", "#fef3c7", "#fbbf24", 2] },
+  elite:    { g: "#fb7185", d: "#e11d48", ink: "#ffffff", c: ["#ef4444", "#7f1d1d", "#fde68a", "#f59e0b", 3] }
+};
+const rgba = (h, a) => { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; };
+function tier(n, id) {
+  const t = TIERS[id] || TIERS.mini, s = n.style;
+  s.setProperty("--g", t.g); s.setProperty("--gd", t.d); s.setProperty("--ink", t.ink);
+  s.setProperty("--ga", rgba(t.g, .2)); s.setProperty("--gb", rgba(t.g, .38));
+}
+
+// сундук рисуется кодом, у каждого уровня свои цвета и украшения
+function art(id, size) {
+  const [a, b, m, m2, n] = (TIERS[id] || TIERS.mini).c, k = "g" + (++_a);
+  const sp = [[22, 34], [141, 28], [148, 72]].slice(0, n).map(([x, y]) =>
+    `<path class="tw" d="M${x} ${y - 8}L${x + 2.2} ${y - 2.2}L${x + 8} ${y}L${x + 2.2} ${y + 2.2}L${x} ${y + 8}L${x - 2.2} ${y + 2.2}L${x - 8} ${y}L${x - 2.2} ${y - 2.2}Z" fill="${m}"/>`).join("");
+  const gem = id === "elite" ? `<path d="M80 33L89 43L80 57L71 43Z" fill="#67e8f9" stroke="#fff" stroke-opacity=".7"/><path d="M71 43H89M80 33L76 43L80 57L84 43Z" stroke="#fff" stroke-opacity=".5" fill="none"/>` : "";
+  const d = document.createElement("div");
+  d.innerHTML = `<svg viewBox="0 0 160 150" width="${size}" height="${size * .94}" xmlns="http://www.w3.org/2000/svg"><defs>` +
+    `<linearGradient id="${k}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>` +
+    `<linearGradient id="${k}m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${m}"/><stop offset="1" stop-color="${m2}"/></linearGradient>` +
+    `<radialGradient id="${k}r"><stop offset="0" stop-color="${a}" stop-opacity=".5"/><stop offset="1" stop-color="${a}" stop-opacity="0"/></radialGradient>` +
+    `<clipPath id="${k}c"><rect x="28" y="70" width="104" height="58" rx="9"/><path d="M28 72Q28 28 80 28Q132 28 132 72Z"/></clipPath></defs>` +
+    `<circle cx="80" cy="78" r="72" fill="url(#${k}r)"/><ellipse cx="80" cy="136" rx="56" ry="7" fill="#000" opacity=".4"/>` +
+    `<rect x="28" y="70" width="104" height="58" rx="9" fill="url(#${k}b)"/>` +
+    `<path d="M28 72Q28 28 80 28Q132 28 132 72Z" fill="url(#${k}b)" stroke="${b}" stroke-width="2"/>` +
+    `<path d="M30 88H130M30 106H130" stroke="${b}" stroke-opacity=".45" stroke-width="1.6"/><path d="M36 58Q80 30 124 58" stroke="${b}" stroke-opacity=".4" stroke-width="1.6" fill="none"/>` +
+    `<g clip-path="url(#${k}c)"><rect x="42" y="20" width="12" height="116" fill="url(#${k}m)"/><rect x="106" y="20" width="12" height="116" fill="url(#${k}m)"/></g>` +
+    `<rect x="25" y="65" width="110" height="10" rx="5" fill="url(#${k}m)"/>` +
+    `<circle cx="48" cy="70" r="2" fill="${b}" opacity=".6"/><circle cx="112" cy="70" r="2" fill="${b}" opacity=".6"/>` +
+    `<rect x="68" y="64" width="24" height="27" rx="6" fill="url(#${k}m)" stroke="${b}" stroke-opacity=".55"/><circle cx="80" cy="75" r="4.2" fill="${b}"/><rect x="78.4" y="76" width="3.2" height="9" rx="1.5" fill="${b}"/>` +
+    `<path d="M34 62Q37 42 58 33" stroke="#fff" stroke-opacity=".38" stroke-width="3.5" fill="none" stroke-linecap="round"/>${gem}${sp}</svg>`;
+  const w = document.createElement("div"); w.className = "art"; w.append(d.firstChild); return w;
+}
+
+async function post(path, body = {}, timeout = 30000) {
+  if (!tg?.initData) throw new Error("Откройте приложение через меню бота в Telegram.");
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), timeout);
+  try {
+    const resp = await fetch(API + "/api/cases/" + path, {
+      method: "POST", headers: { "Content-Type": "application/json" }, signal: ctl.signal,
+      body: JSON.stringify({ ...body, initData: tg.initData })
+    });
+    const data = await resp.json().catch(() => null);
+    if (!resp.ok || !data) {
+      const messages = { bad_bet: "Проверьте ставку, срок и цвет.", invoice_failed: "Telegram не создал счёт.",
+        order_not_found: "Заказ не найден. Если звёзды списаны, напишите в /paysupport." };
+      const err = new Error(resp.status === 401 ? "Откройте приложение заново через бота." :
+        messages[data?.error] || "Сервер временно недоступен.");
+      err.status = resp.status;
+      throw err;
+    }
+    return data;
+  } finally { clearTimeout(timer); }
+}
+
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function toast(t) { const n = $("toast"); n.textContent = t; n.classList.add("on"); setTimeout(() => n.classList.remove("on"), 2000); }
+function copy(t) { (navigator.clipboard?.writeText(t) || Promise.reject()).then(() => toast("Скопировано: " + t), () => toast(t)); }
+function fmtWait(s) { return String(Math.floor(s / 3600)).padStart(2, "0") + ":" + String(Math.floor(s % 3600 / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }
+
+function item(d) {
+  const cls = d >= 1000 ? "t1000" : d >= 365 ? "t365" : d >= 60 ? "t60" : d >= 30 ? "t30" : d > 0 ? "t20" : "t0";
+  const t = el("div", "tile " + cls);
+  t.append(el("b", "", d ? String(d) : "✕"), el("small", "", d ? "дней" : "пусто"));
+  const w = el("div", "it"); w.append(t); return w;
+}
+
+async function load() {
+  try { state = await post("state"); render(); }
+  catch (e) { $("list").replaceChildren(el("p", "empty", "Не удалось загрузить кейсы. Причина: " + e.message + ". Адрес: " + API)); }
+}
+
+function render() {
+  const list = $("list"); list.replaceChildren();
+  state.cases.forEach((c, i) => {
+    const free = !c.price, card = el("div", "case" + (free ? " wide" : ""));
+    tier(card, c.id);
+    const ic = art(c.id, free ? 70 : 100); ic.style.animationDelay = -(i * .8) + "s";
+    const pr = el("div", "price", free ? "Бесплатно" : c.price + " ⭐");
+    if (free) { const info = el("div", "info"); info.append(el("div", "name", c.name), el("div", "tag", "Раз в сутки")); card.append(ic, info, pr); }
+    else card.append(ic, el("div", "name", c.name), pr);
+    card.onclick = () => showCase(c);
+    list.append(card);
+  });
+  const h = $("hist"); h.replaceChildren();
+  if (!state.history.length) h.append(el("p", "empty", "Здесь появятся ваши призы и промокоды."));
+  state.history.forEach(o => {
+    const row = el("div", "hist");
+    row.append(el("span", "muted", o.case + ", " + new Date(o.ts * 1000).toLocaleDateString("ru-RU")));
+    if (o.days) { const c = el("code", o.used ? "used" : "", o.code); c.onclick = () => copy(o.code); const r = el("span", "win", o.days + " дн. "); r.append(c); row.append(r); }
+    else row.append(el("span", "muted", "Пусто"));
+    h.append(row);
+  });
+}
+
+// ---- экран кейса ----
+function showCase(c) {
+  cur = c; tier($("scr"), c.id);
+  $("hero").replaceChildren(art(c.id, 150));
+  $("cname").textContent = c.name;
+  $("cprice").textContent = c.price ? "Цена: " + c.price + " ⭐" : "Бесплатно, раз в сутки";
+  $("res").replaceChildren(); $("fx").replaceChildren();
+  idleReel(); renderBtn();
+  $("scr").classList.add("on");
+  tg?.BackButton?.show();
+}
+function closeCase() { if (busy) return; $("scr").classList.remove("on"); cur = null; tg?.BackButton?.hide(); }
+$("back").onclick = closeCase;
+
+function renderBtn() {
+  const b = $("buy");
+  if (!cur) return;
+  if (busy) { b.disabled = true; b.textContent = "Открываем…"; }
+  else if (cur.price) { b.disabled = false; b.textContent = "Открыть за " + cur.price + " ⭐"; }
+  else if (state.free_in > 0) { b.disabled = true; b.textContent = "Следующий через " + fmtWait(state.free_in); }
+  else { b.disabled = false; b.textContent = "Открыть бесплатно"; }
+}
+setInterval(() => { if (state && state.free_in > 0) state.free_in--; if (cur) renderBtn(); }, 1000);
+
+// в простое пустые призы мелькают редко: один на весь набор
+function idleReel() {
+  const strip = $("strip");
+  strip.style.transition = "none"; strip.style.transform = "translateX(0)"; strip.style.animation = "none";
+  strip.replaceChildren();
+  let base = cur.prizes.map(p => p.days);
+  while (base.length < 7) base = base.concat(base);
+  const set = base.slice().sort(() => Math.random() - .5);
+  set.splice(Math.floor(Math.random() * set.length), 0, 0);
+  [...set, ...set].forEach(d => strip.append(item(d)));
+  strip.style.setProperty("--shift", -(set.length * W) + "px");
+  void strip.offsetWidth;
+  strip.style.animation = "mq " + set.length * 2.4 + "s linear infinite";
+}
+
+async function spinTo(days) {
+  const strip = $("strip"), N = 36, WIN = 29, real = cur.prizes.map(p => p.days);
+  strip.style.animation = "none"; strip.style.transition = "none"; strip.style.transform = "translateX(0)";
+  strip.replaceChildren();
+  for (let i = 0; i < N; i++) strip.append(item(i === WIN ? days : (Math.random() < .08 ? 0 : real[Math.floor(Math.random() * real.length)])));
+  await sleep(60);
+  const jitter = (Math.random() - .5) * W * .5;
+  strip.style.transition = "transform 4.6s cubic-bezier(.12,.7,.1,1)";
+  strip.style.transform = "translateX(" + -(WIN * W + W / 2 - $("win").clientWidth / 2 + jitter) + "px)";
+  await sleep(4800);
+}
+
+function burst() {
+  const fx = $("fx"); fx.replaceChildren();
+  for (let i = 0; i < 24; i++) {
+    const p = el("i", "p"), a = Math.random() * Math.PI * 2, r = 70 + Math.random() * 100;
+    p.style.setProperty("--x", Math.cos(a) * r + "px"); p.style.setProperty("--y", Math.sin(a) * r * .65 + "px");
+    p.style.animationDelay = Math.random() * .12 + "s"; fx.append(p);
+  }
+  setTimeout(() => fx.replaceChildren(), 1500);
+}
+
+async function reveal(days, code) {
+  await spinTo(days);
+  tg?.HapticFeedback?.notificationOccurred(days ? "success" : "warning");
+  if (days) burst();
+  const res = $("res"); res.replaceChildren();
+  res.append(el("div", "t" + (days ? " win" : ""), days ? "Подписка на " + days + " дн." : "В этот раз пусто"));
+  if (days) {
+    const cd = el("div", "code", code); cd.onclick = () => copy(code);
+    res.append(cd, el("p", "", "Нажмите на код, чтобы скопировать. Введите его в боте: профиль, затем «Промокод». Код одноразовый, он сохранён в «Мои призы»."));
+  } else res.append(el("p", "", "Повезёт в следующий раз."));
+}
+
+async function done() { busy = false; await load(); renderBtn(); }
+
+$("buy").onclick = async () => {
+  if (busy || !cur) return;
+  const c = cur;
+  busy = true; renderBtn(); $("res").replaceChildren();
+  try {
+    if (!c.price) {
+      const r = await post("free");
+      if (r.error) { state.free_in = r.free_in; toast("Бесплатный кейс уже открыт"); busy = false; renderBtn(); return; }
+      await reveal(r.days, r.code); return done();
+    }
+    const inv = await post("invoice", { case_id: c.id });
+    if (inv.direct) { await reveal(inv.days, inv.code); return done(); }
+    tg.openInvoice(inv.link, async status => {
+      try {
+        if (status !== "paid") { toast(status === "cancelled" ? "Оплата отменена" : "Оплата не прошла"); busy = false; renderBtn(); return; }
+        for (let i = 0; i < 20; i++) {
+          const r = await post("result", { nonce: inv.nonce });
+          if (!r.pending) { await reveal(r.days, r.code); return done(); }
+          await sleep(1000);
+        }
+        toast("Приз придёт в чат с ботом"); busy = false; renderBtn();
+      } catch (e) { toast("Приз придёт в чат с ботом"); busy = false; renderBtn(); }
+    });
+  } catch (e) { toast("Что-то пошло не так, попробуйте ещё раз"); busy = false; renderBtn(); }
+};
+
+const WN = 36, SL = 360 / WN, rc = i => i % 2 ? "black" : "red";
+let wcol = "red";
+const on = id => $(id).classList.contains("on");
+
+// рулетка рисуется кодом: 36 секторов, красные и чёрные по очереди, без цифр
+function buildWheel() {
+  const P = (r, a) => { const t = (a - 90) * Math.PI / 180; return [130 + r * Math.cos(t), 130 + r * Math.sin(t)]; };
+  let sl = "", dots = "", sp = "";
+  for (let i = 0; i < WN; i++) {
+    const [a, b] = P(111, i * SL), [c, d] = P(111, (i + 1) * SL), [e, f] = P(76, (i + 1) * SL), [g, h] = P(76, i * SL);
+    sl += `<path d="M${a} ${b}A111 111 0 0 1 ${c} ${d}L${e} ${f}A76 76 0 0 0 ${g} ${h}Z" fill="${rc(i) === "red" ? "#c8102e" : "#141416"}" stroke="#e2b24a" stroke-width=".8" stroke-linejoin="round"/>`;
+  }
+  for (let k = 0; k < 8; k++) {
+    const [x, y] = P(119.5, k * 45 + 22.5), [x1, y1] = P(24, k * 45), [x2, y2] = P(74, k * 45);
+    dots += `<circle cx="${x}" cy="${y}" r="2.3" fill="#f0c860" stroke="#7a5408" stroke-width=".5"/>`;
+    sp += `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="rgba(0,0,0,.3)" stroke-width="3.2" stroke-linecap="round"/><path d="M${x1} ${y1}L${x2} ${y2}" stroke="rgba(255,190,120,.18)" stroke-width="1" transform="translate(.9 .9)"/>`;
+  }
+  $("wheel").innerHTML = `<svg viewBox="0 0 260 260" xmlns="http://www.w3.org/2000/svg"><defs>` +
+    `<radialGradient id="wd" gradientUnits="userSpaceOnUse" cx="130" cy="130" r="128"><stop offset=".86" stop-color="#7d3315"/><stop offset=".95" stop-color="#9c4b22"/><stop offset="1" stop-color="#40170a"/></radialGradient>` +
+    `<radialGradient id="dk" gradientUnits="userSpaceOnUse" cx="130" cy="122" r="76"><stop offset="0" stop-color="#8e3e1a"/><stop offset=".65" stop-color="#6a2910"/><stop offset="1" stop-color="#3d1507"/></radialGradient>` +
+    `<radialGradient id="sh" gradientUnits="userSpaceOnUse" cx="130" cy="130" r="111"><stop offset=".68" stop-color="#fff" stop-opacity=".12"/><stop offset=".86" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></radialGradient>` +
+    `<radialGradient id="hl" cx=".36" cy=".3" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>` +
+    `<linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c2"/><stop offset=".5" stop-color="#e0b030"/><stop offset="1" stop-color="#8a6208"/></linearGradient>` +
+    `<linearGradient id="g2" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff3c2"/><stop offset=".55" stop-color="#d9a41f"/><stop offset="1" stop-color="#7a5408"/></linearGradient></defs>` +
+    `<circle cx="130" cy="130" r="128" fill="url(#wd)"/><circle cx="130" cy="130" r="127" fill="none" stroke="rgba(255,214,150,.35)"/>` +
+    `<circle cx="130" cy="130" r="113" fill="#26100a"/>${sl}<circle cx="130" cy="130" r="93.5" fill="none" stroke="url(#sh)" stroke-width="35"/>` +
+    `<circle cx="130" cy="130" r="111" fill="none" stroke="#e2b24a" stroke-width="1.4"/>${dots}` +
+    `<circle cx="130" cy="130" r="76" fill="url(#dk)" stroke="#e2b24a" stroke-width="1.4"/>${sp}<circle cx="130" cy="130" r="76" fill="url(#hl)"/>` +
+    `<circle cx="130" cy="132" r="27" fill="#1d0a04" opacity=".5"/><circle cx="130" cy="130" r="26" fill="url(#gd)" stroke="#7a5408" stroke-width="1.2"/>` +
+    `<circle cx="130" cy="130" r="17" fill="url(#g2)" stroke="#8a6208"/><circle cx="130" cy="130" r="7" fill="url(#gd)" stroke="#7a5408" stroke-width=".8"/>` +
+    `<ellipse cx="123" cy="120" rx="9" ry="4.5" fill="#fff" opacity=".35" transform="rotate(-35 123 120)"/></svg>`;
+}
+
+function openOv(id) { $(id).classList.add("on"); tg?.BackButton?.show(); }
+function closeOv(id) { if (busy) return; $(id).classList.remove("on"); tg?.BackButton?.hide(); }
+tg?.BackButton?.onClick(() => on("wh") ? closeOv("wh") : on("prz") ? closeOv("prz") : closeCase());
+
+function bet() {
+  const stars = Number($("wst").value), days = Number($("wdy").value);
+  if (!Number.isInteger(stars) || !Number.isInteger(days)) return { err: "Введите целое число звёзд и дней" };
+  if (!(stars >= 1 && stars <= 5000)) return { err: "Ставка: от 1 до 5000 ⭐" };
+  if (!(days >= 1 && days <= 1000)) return { err: "Срок: от 1 до 1000 дней" };
+  if (.9 * stars / days < .001) return { err: "Слишком мало звёзд для такого срока" };
+  return { stars, days, color: wcol };
+}
+
+function wReset() {
+  const w = $("wheel"), bl = $("bl"), ball = $("ball");
+  [w, bl, ball].forEach(n => n.style.transition = "none");
+  w.style.transform = bl.style.transform = "rotate(0deg)"; ball.style.top = "4.4%";
+}
+
+function wBtn() {
+  const b = bet(), g = $("wgo");
+  $("winfo").textContent = b.err || ("Приз: " + b.days + " дн. · ставка " + b.stars + " ⭐");
+  $("wst").disabled = $("wdy").disabled = busy || !!wOrder;
+  g.disabled = busy || !!b.err;
+  if (wOrder) {
+    $("winfo").textContent = "Проверка предыдущей ставки";
+    g.disabled = busy;
+    g.textContent = busy ? "Проверяем оплату…" : "Проверить результат без повторной оплаты";
+    return;
+  }
+  g.textContent = busy ? "Крутим…" : b.err ? "Крутить" : "Крутить за " + b.stars + " ⭐";
+}
+
+function wUpdate() {
+  if (busy) return;
+  document.querySelectorAll(".clr").forEach(n => n.classList.toggle("on", n.dataset.c === wcol));
+  wReset(); wBtn();
+}
+
+// колесо крутится вперёд, шарик навстречу, в конце шарик падает в нужный сектор
+async function wSpin(win, color) {
+  const w = $("wheel"), bl = $("bl"), ball = $("ball");
+  const want = win ? color : color === "red" ? "black" : "red", pool = [];
+  for (let i = 0; i < WN; i++) if (rc(i) === want) pool.push(i);
+  const mid = pool[Math.floor(Math.random() * pool.length)] * SL + SL / 2;
+  wReset(); void w.offsetWidth;
+  w.style.transition = "transform 5.4s cubic-bezier(.1,.68,.12,1)";
+  bl.style.transition = "transform 5.4s cubic-bezier(.2,.55,.15,1)";
+  w.style.transform = "rotate(" + (360 * 4 + 360 - mid) + "deg)";
+  bl.style.transform = "rotate(" + (-360 * 6) + "deg)";
+  await sleep(4700);
+  ball.style.transition = "top .55s cubic-bezier(.3,1.7,.5,1)"; ball.style.top = "14%";
+  await sleep(1100);
+}
+
+async function wReveal(r, color) {
+  await wSpin(r.win, color);
+  tg?.HapticFeedback?.notificationOccurred(r.win ? "success" : "warning");
+  const got = r.win ? color : color === "red" ? "black" : "red", res = $("wres");
+  res.replaceChildren(el("div", "t" + (r.win ? " win" : ""), r.win ? "Выигрыш! " + r.days + " дн." : "Не повезло"));
+  if (r.win) {
+    const cd = el("div", "code", r.code); cd.onclick = () => copy(r.code);
+    res.append(cd, el("p", "", "Выпало: " + (got === "red" ? "🔴 красное" : "⚫ чёрное") + ". Код одноразовый, он сохранён в «Мои призы». Введите его в боте: профиль, затем «Промокод»."));
+  } else res.append(el("p", "", "Выпало: " + (got === "red" ? "🔴 красное" : "⚫ чёрное") + ". Попробуйте ещё раз."));
+}
+
+// Храним только номер попытки и цвет. Доступ к результату проверяет сервер по initData.
+const orderKey = "wheel:" + API + ":" + tg?.initDataUnsafe?.user?.id;
+let wOrder = null;
+try {
+  const saved = JSON.parse(localStorage.getItem(orderKey));
+  if (/^[0-9a-f]{16}$/.test(saved?.nonce) && ["red", "black"].includes(saved.color)) wOrder = saved;
+} catch (_) {}
+
+function rememberOrder(order) {
+  wOrder = order;
+  try {
+    if (order) localStorage.setItem(orderKey, JSON.stringify(order));
+    else localStorage.removeItem(orderKey);
+  } catch (_) {}
+}
+
+function pendingResult(message) {
+  const clear = el("button", "chip", "Вернуться к ставкам");
+  clear.onclick = () => {
+    if (busy) return;
+    rememberOrder(null); $("wres").replaceChildren(); wUpdate();
+  };
+  $("wres").replaceChildren(el("p", "", message), clear);
+}
+
+async function checkWheel() {
+  const order = wOrder, until = Date.now() + 45000;
+  while (Date.now() < until) {
+    let r;
+    try { r = await post("wheel_result", { nonce: order.nonce }, 7000); }
+    catch (e) {
+      if (e.status === 401 || e.status === 404) return pendingResult(e.message);
+    }
+    if (r && typeof r.win === "boolean") {
+      wcol = r.color || order.color;
+      document.querySelectorAll(".clr").forEach(n => n.classList.toggle("on", n.dataset.c === wcol));
+      await wReveal(r, wcol);
+      rememberOrder(null); await load(); return;
+    }
+    await sleep(1200);
+  }
+  pendingResult("Результат пока не получен. Проверьте ещё раз без оплаты. Если звёзды списаны, не платите повторно. Помощь — /paysupport.");
+}
+
+$("wgo").onclick = async () => {
+  const b = bet(); if (busy || (!wOrder && b.err)) return;
+  busy = true; wBtn(); $("wres").replaceChildren();
+  try {
+    if (wOrder) return await checkWheel();
+    const inv = await post("wheel_invoice", b);
+    if (inv.direct) { await wReveal(inv, b.color); await load(); return; }
+    if (!tg?.openInvoice || (tg.isVersionAtLeast && !tg.isVersionAtLeast("6.1"))) {
+      return toast("Для оплаты обновите Telegram.");
+    }
+    if (!inv.link || !inv.nonce) return toast("Сервер не вернул счёт.");
+    rememberOrder({ nonce: inv.nonce, color: b.color });
+    let status;
+    try {
+      status = await new Promise((resolve, reject) => {
+        const timer = setTimeout(() => resolve("pending"), 120000);
+        try { tg.openInvoice(inv.link, value => { clearTimeout(timer); resolve(value); }); }
+        catch (err) { clearTimeout(timer); reject(err); }
+      });
+    } catch (_) {
+      rememberOrder(null); return toast("Не удалось открыть счёт. Обновите Telegram.");
+    }
+    if (status === "cancelled" || status === "failed") {
+      rememberOrder(null); return toast(status === "cancelled" ? "Оплата отменена" : "Оплата не прошла");
+    }
+    wBtn(); await checkWheel();
+  } catch (e) {
+    if (wOrder) pendingResult("Проверьте результат ещё раз без повторной оплаты.");
+    else toast(e.status || !tg?.initData ? e.message : "Не удалось связаться с сервером.");
+  } finally { busy = false; wBtn(); }
+};
+
+function chips(id, vals, inp) {
+  vals.forEach(v => { const b = el("button", "chip", v); b.onclick = () => { if (busy || wOrder) return; $(inp).value = v; wUpdate(); }; $(id).append(b); });
+}
+chips("cst", [5, 10, 30, 100], "wst"); chips("cdy", [7, 30, 60, 365], "wdy");
+["wst", "wdy"].forEach(i => $(i).addEventListener("input", wUpdate));
+document.querySelectorAll(".clr").forEach(n => n.onclick = () => { if (busy || wOrder) return; wcol = n.dataset.c; wUpdate(); });
+$("openWheel").onclick = () => { tier($("wh"), "premium"); $("wres").replaceChildren(); wUpdate(); openOv("wh"); if (wOrder) pendingResult("Осталась попытка без результата. Проверьте её без повторной оплаты."); };
+$("openPrz").onclick = () => openOv("prz");
+$("wback").onclick = () => closeOv("wh");
+$("pback").onclick = () => closeOv("prz");
+buildWheel();
+
+load();
+</script>
+</body>
+</html>
