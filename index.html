@@ -443,68 +443,75 @@
     // examples — примеры (нажатие на пример копирует его)
     // hint     — короткая подсказка под примерами
     // copy     — что копировать при нажатии на карточку (по умолчанию cmd)
-    const commandsData = [
-      { cmd: '.afk', desc: 'Включить режим «отошёл» с автоответом на упоминания', pro: false,
-        examples: ['.afk Скоро отвечу!', '.afk 2ч Отошёл по делам'] },
-      { cmd: '.afks', desc: 'Настройка текста и параметров режима AFK', pro: false,
-        examples: ['.afks'] },
-      { cmd: '.afklist', desc: 'Показать список пользователей, которые сейчас в AFK', pro: false,
-        examples: ['.afklist'] },
-      { cmd: '.info', desc: 'Подробная информация о пользователе или чате', pro: false,
-        examples: ['.info'] },
-      { cmd: '.id', desc: 'Узнать числовой ID пользователя, чата или сообщения', pro: false,
-        examples: ['.id'] },
-      { cmd: '.stat', desc: 'Статистика активности аккаунта и использования бота', pro: false,
-        examples: ['.stat'] },
-      { cmd: '.en/ru/sp/tat', desc: 'Быстрый перевод текста на английский, русский, испанский или татарский', pro: false,
-        examples: ['.en', '.ru', '.sp', '.tat'], hint: 'Отправьте в ответ на сообщение, которое нужно перевести', copy: '.en' },
-      { cmd: '.qr', desc: 'Сгенерировать QR-код из любого текста или ссылки', pro: true,
-        examples: ['.qr https://example.com', '.qr Мой текст'] },
-      { cmd: '.ref', desc: 'Показать реферальную ссылку и статистику приглашений', pro: false,
-        examples: ['.ref'] },
-      { cmd: '.help', desc: 'Открыть справочник по всем доступным командам', pro: false,
-        examples: ['.help'] },
-      { cmd: '.calc', desc: 'Встроенный калькулятор для быстрых расчётов прямо в чате', pro: false,
-        examples: ['.calc 2+2*2', '.calc (15+5)/4', '.calc 2^10'] },
-      { cmd: '.rate', desc: 'Узнать актуальный курс валют и криптовалют', pro: false,
-        examples: ['.rate usd rub', '.rate 100 eur usd', '.rate btc'] },
-      { cmd: '.weather', desc: 'Показать точный прогноз погоды в любом городе', pro: true,
-        examples: ['.weather Москва', '.weather Лондон'] },
-      { cmd: '.time', desc: 'Узнать точное время в нужном часовом поясе или городе', pro: true,
-        examples: ['.time Токио', '.time Нью-Йорк'] },
-      { cmd: '.pass', desc: 'Сгенерировать надёжный случайный пароль', pro: false,
-        examples: ['.pass', '.pass 16', '.pass 32'], hint: 'Число — длина пароля (от 8 до 64)' },
-      { cmd: '.dice', desc: 'Бросить игральный кубик со случайным числом', pro: false,
-        examples: ['.dice', '.dice 100'], hint: 'С числом — случайное число от 1 до N' },
-      { cmd: '.coin', desc: 'Подбросить монетку (орёл или решка)', pro: false,
-        examples: ['.coin'] },
-      { cmd: '.tts', desc: 'Озвучить написанный текст голосовым сообщением', pro: true,
-        examples: ['.tts Привет, как дела?'], hint: 'Можно и в ответ на сообщение — озвучит его текст' },
-      { cmd: '.remind', desc: 'Установить напоминание на нужное время', pro: false,
-        examples: ['.remind 30м позвонить маме', '.remind 2ч встреча', '.remind 1д оплатить счёт'],
-        hint: 'м — минуты, ч — часы, д — дни' },
-      { cmd: '.note', desc: 'Сохранить быструю текстовую заметку', pro: false,
-        examples: ['.note любит кофе без сахара'] },
-      { cmd: '.notes', desc: 'Показать список всех сохранённых заметок', pro: false,
-        examples: ['.notes', '.notes clear'] },
-      { cmd: '.hours', desc: 'Автоответ вне рабочего времени (по вашему часовому поясу из настроек)', pro: true,
-        examples: ['.hours 9-18 Отвечу утром', '.hours off'] },
-      { cmd: '.pick', desc: 'Выбрать случайный вариант из списка', pro: false,
-        examples: ['.pick пицца суши бургер', '.pick кино | театр'] },
-      { cmd: '.8ball', desc: 'Шар предсказаний — ответ на любой вопрос', pro: false,
-        examples: ['.8ball Идти сегодня гулять?'] },
-      { cmd: '.rps', desc: 'Камень, ножницы, бумага — случайный выбор', pro: false,
-        examples: ['.rps'] },
-      { cmd: '.joke', desc: 'Случайная шутка', pro: false,
-        examples: ['.joke'] },
-      { cmd: '.fact', desc: 'Случайный интересный факт', pro: false,
-        examples: ['.fact'] },
-      { cmd: '.wiki', desc: 'Краткая справка из Википедии по любому запросу', pro: false,
-        examples: ['.wiki Эйфелева башня', '.wiki Python'] },
-      { cmd: '.ping', desc: 'Проверка связи бота с Telegram и задержка в миллисекундах', pro: false,
-        examples: ['.ping'] },
-      { cmd: '.ocr', desc: 'Распознать текст с картинки — ответом на сообщение с фото', pro: false,
-        examples: ['.ocr'], hint: 'Отправьте в ответ на сообщение с фотографией' }
+    let commandsData = [
+      { cmd: '.mute', desc: 'Замутить пользователя в чате на определённое время', pro: false, examples: ['.mute', '.mute 1ч', '.mute 30м', '.mute 2д'] },
+      { cmd: '.unmute', desc: 'Снять мут с пользователя досрочно', pro: false, examples: ['.unmute'] },
+      { cmd: '.nomute', desc: 'Иммунитет к мутам — защита от ограничений в чате', pro: false, examples: ['.nomute'], hint: 'Команда работает как переключатель: ещё раз — выключить' },
+      { cmd: '.spam', desc: 'Запустить автоматическую отправку сообщений по заданному тексту', pro: false, examples: ['.spam привет 5', '.spam как дела 3'], hint: 'Последнее число — сколько раз отправить' },
+      { cmd: '.stop', desc: 'Остановить активный спам или запущенный процесс', pro: false, examples: ['.stop'] },
+      { cmd: '.del', desc: 'Быстро удалить выбранное сообщение или несколько сообщений', pro: false, examples: ['.del', '.del 10', '.del 50'], hint: 'Число — сколько ваших последних сообщений удалить' },
+      { cmd: '.warn', desc: 'Выдать предупреждение нарушителю в чате', pro: false, examples: ['.warn'], hint: 'При достижении лимита предупреждений — автомут' },
+      { cmd: '.unwarn', desc: 'Снять активное предупреждение с пользователя', pro: false, examples: ['.unwarn'] },
+      { cmd: '.afk', desc: 'Включить режим «отошёл» с автоответом на упоминания', pro: false, examples: ['.afk Скоро отвечу!', '.afk 2ч Отошёл по делам'] },
+      { cmd: '.afks', desc: 'Настройка текста и параметров режима AFK', pro: false, examples: ['.afks'] },
+      { cmd: '.afklist', desc: 'Показать список пользователей, которые сейчас в AFK', pro: false, examples: ['.afklist'] },
+      { cmd: '.mutelist', desc: 'Показать список всех замученных пользователей', pro: false, examples: ['.mutelist'] },
+      { cmd: '.info', desc: 'Подробная информация о пользователе или чате', pro: false, examples: ['.info'] },
+      { cmd: '.id', desc: 'Узнать числовой ID пользователя, чата или сообщения', pro: false, examples: ['.id'] },
+      { cmd: '.stat', desc: 'Статистика активности аккаунта и использования бота', pro: false, examples: ['.stat'] },
+      { cmd: '.en/ru/sp/tat', desc: 'Быстрый перевод текста на английский, русский, испанский или татарский', pro: false, examples: ['.en', '.ru', '.sp', '.tat'], hint: 'Отправьте в ответ на сообщение, которое нужно перевести', copy: '.en' },
+      { cmd: '.edit', desc: 'Моментально отредактировать отправленное сообщение', pro: false, examples: ['.edit привет 5'], hint: 'Последнее число — сколько раз изменить сообщение' },
+      { cmd: '.qr', desc: 'Сгенерировать QR-код из любого текста или ссылки', pro: true, examples: ['.qr https://example.com', '.qr Мой текст'] },
+      { cmd: '.secret', desc: 'Создать секретное сообщение, доступное только выбранному человеку', pro: true, examples: ['.secret Тайный текст'], hint: 'Сообщение удалится само через 15 секунд' },
+      { cmd: '.tempmail', desc: 'Создать временную одноразовую почту для регистраций', pro: true, examples: ['.tempmail'] },
+      { cmd: '.geo', desc: 'Отправить или проверить геолокацию по координатам или адресу', pro: true, examples: ['.geo Москва, Красная площадь', '.geo Париж, Эйфелева башня'] },
+      { cmd: '.scam', desc: 'Проверить пользователя или ссылку по базе скамеров', pro: true, examples: ['.scam'], hint: 'Результат придёт вам в личные сообщения с ботом' },
+      { cmd: '.chat', desc: 'Управление настройками и информацией текущего чата', pro: true, examples: ['.chat'] },
+      { cmd: '.ref', desc: 'Показать реферальную ссылку и статистику приглашений', pro: false, examples: ['.ref'] },
+      { cmd: '.help', desc: 'Открыть справочник по всем доступным командам', pro: false, examples: ['.help'] },
+      { cmd: '.calc', desc: 'Встроенный калькулятор для быстрых расчётов прямо в чате', pro: false, examples: ['.calc 2+2*2', '.calc (15+5)/4', '.calc 2^10'] },
+      { cmd: '.rate', desc: 'Узнать актуальный курс валют и криптовалют', pro: false, examples: ['.rate usd rub', '.rate 100 eur usd', '.rate btc'] },
+      { cmd: '.weather', desc: 'Показать точный прогноз погоды в любом городе', pro: false, examples: ['.weather Москва', '.weather Лондон'] },
+      { cmd: '.time', desc: 'Узнать точное время в нужном часовом поясе или городе', pro: false, examples: ['.time Токио', '.time Нью-Йорк'] },
+      { cmd: '.short', desc: 'Сократить длинную ссылку в компактный вид', pro: false, examples: ['.short https://очень-длинная-ссылка.ru/page'] },
+      { cmd: '.pass', desc: 'Сгенерировать надёжный случайный пароль', pro: false, examples: ['.pass', '.pass 16', '.pass 32'], hint: 'Число — длина пароля (от 8 до 64)' },
+      { cmd: '.dice', desc: 'Бросить игральный кубик со случайным числом', pro: false, examples: ['.dice', '.dice 100'], hint: 'С числом — случайное число от 1 до N' },
+      { cmd: '.coin', desc: 'Подбросить монетку (орёл или решка)', pro: false, examples: ['.coin'] },
+      { cmd: '.tts', desc: 'Озвучить написанный текст голосовым сообщением', pro: true, examples: ['.tts Привет, как дела?'], hint: 'Можно и в ответ на сообщение — озвучит его текст' },
+      { cmd: '.pin', desc: 'Закрепить важное сообщение в чате', pro: false, examples: ['.pin'], hint: 'Отправьте в ответ на сообщение, которое нужно закрепить' },
+      { cmd: '.unpin', desc: 'Открепить сообщение в чате', pro: false, examples: ['.unpin'], hint: 'Можно в ответ на конкретное закреплённое сообщение' },
+      { cmd: '.typing', desc: 'Включить имитацию набора текста в диалоге', pro: false, examples: ['.typing', '.typing 10', '.typing voice'], hint: 'Число — секунды; voice — «записывает голосовое»' },
+      { cmd: '.read', desc: 'Автоматически отметить сообщения прочитанными', pro: false, examples: ['.read'] },
+      { cmd: '.remind', desc: 'Установить напоминание на нужное время', pro: false, examples: ['.remind 30м позвонить маме', '.remind 2ч встреча', '.remind 1д оплатить счёт'], hint: 'м — минуты, ч — часы, д — дни' },
+      { cmd: '.note', desc: 'Сохранить быструю текстовую заметку', pro: false, examples: ['.note любит кофе без сахара'] },
+      { cmd: '.notes', desc: 'Показать список всех сохранённых заметок', pro: false, examples: ['.notes', '.notes clear'] },
+      { cmd: '.keyword', desc: 'Настроить триггер-слова для автоматической реакции', pro: false, examples: ['.keyword цена', '.keyword'], hint: 'Повторная команда с тем же словом — убрать его' },
+      { cmd: '.ignore', desc: 'Добавить пользователя в список игнорируемых', pro: false, examples: ['.ignore'] },
+      { cmd: '.unignore', desc: 'Убрать пользователя из списка игнорируемых', pro: false, examples: ['.unignore'] },
+      { cmd: '.autotr', desc: 'Автоматический перевод всех входящих сообщений на лету', pro: true, examples: ['.autotr en', '.autotr es', '.autotr off'], hint: 'Код языка или off — выключить' },
+      { cmd: '.later', desc: 'Отправить сообщение в чат позже. Список отложенных — list, отмена — cancel №', pro: true, examples: ['.later 30м Перезвоню!', '.later list', '.later cancel 5'] },
+      { cmd: '.tpl', desc: 'Сохранить шаблон ответа, посмотреть список шаблонов или удалить шаблон', pro: true, examples: ['.tpl цена Наш прайс: ...', '.tpl', '.tpl del цена'] },
+      { cmd: '.t', desc: 'Отправить сохранённый шаблон в чат', pro: true, examples: ['.t цена'] },
+      { cmd: '.greet', desc: 'Автоприветствие новому собеседнику — приходит один раз, при первом сообщении', pro: true, examples: ['.greet Привет! Скоро отвечу', '.greet off'] },
+      { cmd: '.hours', desc: 'Автоответ вне рабочего времени (по вашему часовому поясу)', pro: true, examples: ['.hours 9-18 Отвечу утром', '.hours off'] },
+      { cmd: '.filter', desc: 'Добавить или убрать слово из фильтра — сообщения собеседников с ним удаляются', pro: true, examples: ['.filter реклама', '.filter'], hint: 'Повторная команда с тем же словом — убрать его' },
+      { cmd: '.vip', desc: 'Включить или выключить VIP для собеседника — каждое его сообщение придёт отдельным уведомлением', pro: true, examples: ['.vip'] },
+      { cmd: '.find', desc: 'Поиск по сохранённым сообщениям чата (за последние 7 дней)', pro: true, examples: ['.find адрес', '.find оплата'] },
+      { cmd: '.top', desc: 'Активность чата по часам и дням, кто больше пишет', pro: true, examples: ['.top'] },
+      { cmd: '.export', desc: 'Выгрузка переписки в CSV-файл (сообщения за последние 7 дней)', pro: true, examples: ['.export'] },
+      { cmd: '.count', desc: 'Посчитать сообщения, слова и символы в чате', pro: false, examples: ['.count'] },
+      { cmd: '.block', desc: 'Тихо удалять сообщения собеседника — без уведомления в чате. Снять — .unmute', pro: false, examples: ['.block', '.block 2ч'] },
+      { cmd: '.pick', desc: 'Выбрать случайный вариант из списка', pro: false, examples: ['.pick пицца суши бургер', '.pick кино | театр'] },
+      { cmd: '.8ball', desc: 'Шар предсказаний — ответ на любой вопрос', pro: false, examples: ['.8ball Идти сегодня гулять?'] },
+      { cmd: '.rps', desc: 'Камень, ножницы, бумага — случайный выбор', pro: false, examples: ['.rps'] },
+      { cmd: '.joke', desc: 'Случайная шутка', pro: false, examples: ['.joke'] },
+      { cmd: '.fact', desc: 'Случайный интересный факт', pro: false, examples: ['.fact'] },
+      { cmd: '.wiki', desc: 'Краткая справка из Википедии по любому запросу', pro: false, examples: ['.wiki Эйфелева башня', '.wiki Python'] },
+      { cmd: '.ip', desc: 'Страна, регион, город и провайдер по IP-адресу', pro: false, examples: ['.ip 8.8.8.8'] },
+      { cmd: '.ping', desc: 'Проверка связи бота с Telegram и задержка в миллисекундах', pro: false, examples: ['.ping'] },
+      { cmd: '.ocr', desc: 'Распознать текст с картинки — ответом на сообщение с фото', pro: false, examples: ['.ocr'], hint: 'Отправьте в ответ на сообщение с фотографией' },
+      { cmd: '.gpt', desc: 'Задать вопрос нейросети. Можно ответом на сообщение: ответ учтёт его текст', pro: false, examples: ['.gpt Объясни, что такое API', '.gpt Сделай краткий пересказ'], hint: 'Число запросов в день ограничено (лимиты задаёт администратор)' },
+      { cmd: '.snos', desc: 'Шуточная имитация «сноса» аккаунта: анимация отправки жалоб. Ничего реально не отправляется', pro: false, examples: ['.snos @username', '.snos stop'], hint: 'Без имени берёт автора сообщения, на которое вы отвечаете. stop — остановить' }
     ];
 
     const listContainer = document.getElementById('commandsList');
@@ -516,7 +523,10 @@
     let toastTimer;
 
     // Счётчики на кнопках считаются автоматически
-    document.getElementById('btnAll').textContent = `Все (${commandsData.length})`;
+    function updateCount() {
+      document.getElementById('btnAll').textContent = `Все (${commandsData.length})`;
+    }
+    updateCount();
 
     // Наблюдатель для плавной анимации при скролле
     const observer = new IntersectionObserver((entries) => {
@@ -666,8 +676,33 @@
       });
     });
 
-    // Первый рендер
+    // Первый рендер (встроенный список), затем подгружаем актуальный от бота:
+    // описания, доступ и псевдонимы, которые админ меняет в панели
+    const API = 'https://my-first-bot-2uf1.onrender.com';
+    async function loadCommands() {
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), 8000);
+      try {
+        const resp = await fetch(API + '/api/cases/commands', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}', signal: ctl.signal
+        });
+        const data = await resp.json();
+        const list = Array.isArray(data.commands) ? data.commands.filter(it =>
+          it && typeof it.cmd === 'string' && typeof it.desc === 'string') : [];
+        if (resp.ok && list.length) {
+          commandsData = list;
+          updateCount();
+          renderCommands();
+        }
+      } catch (_) {
+        /* нет связи с ботом — остаётся встроенный список */
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
     renderCommands();
+    loadCommands();
   </script>
 </body>
 </html>
